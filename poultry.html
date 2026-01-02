@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Poultry Farm Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:0}
+.container{max-width:1200px;margin:auto;padding:20px}
+header{background:#0f5c6e;color:white;padding:20px;border-radius:8px}
+button{background:#0f5c6e;color:white;border:none;padding:8px 12px;border-radius:4px;cursor:pointer;margin:2px}
+button:hover{background:#0b4654}
+input,select{padding:8px;margin:5px}
+table{width:100%;border-collapse:collapse;margin-top:10px;background:white}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+th{background:#0f5c6e;color:white}
+.empty{text-align:center;color:#777}
+.tab-btn{margin:5px}
+.tab{display:none}
+.tab.active{display:block}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h2>🐔 Poultry Farm Manager</h2>
+</header>
+
+<button class="tab-btn" onclick="openTab('eggTab')">Egg Entry</button>
+<button class="tab-btn" onclick="openTab('salaryTab')">Salary Entry</button>
+
+<!-- ================= EGG ENTRY ================= -->
+<div id="eggTab" class="tab active">
+<h3>Egg Sales Entry</h3>
+
+<select id="eggPerson">
+<option value="">-- Select Person --</option>
+<option>Kumar Salem</option>
+<option>Kalaivani</option>
+<option>Lic</option>
+<option>Nila</option>
+<option>Thirumalai</option>
+<option>Murugan Traders</option>
+<option>Sundaram</option>
+<option>Vr</option>
+<option>Raja</option>
+<option>Gobi</option>
+<option>PalaniAndavar</option>
+</select>
+
+<input id="vehicleNo" placeholder="Vehicle Number">
+<input id="eggTrays" type="number" placeholder="Trays">
+<select id="eggSize">
+<option value="">-- Egg Size --</option>
+<option>Small</option>
+<option>Medium</option>
+<option>Large</option>
+<option>Export</option>
+</select>
+<input id="totalEggs" placeholder="Total Eggs" readonly>
+<input id="eggDate" type="date">
+<input id="eggTime" type="time">
+
+<br>
+<button onclick="addEgg()">Add Egg Bill</button>
+<button onclick="resetEgg()">Reset</button>
+<button onclick="printEgg()">Print Selected</button>
+
+<table>
+<thead>
+<tr>
+<th><input type="checkbox" onclick="selectAllEgg(this)"></th>
+<th>Bill ID</th><th>Date</th><th>Time</th>
+<th>Name</th><th>Vehicle</th>
+<th>Trays</th><th>Size</th><th>Total Eggs</th>
+</tr>
+</thead>
+<tbody id="eggTable">
+<tr><td colspan="9" class="empty">Select person</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ================= SALARY ENTRY ================= -->
+<div id="salaryTab" class="tab">
+<h3>Salary Entry</h3>
+
+<select id="salPerson">
+<option value="">-- Select Person --</option>
+<option>Vengadesh</option>
+<option>Thirupathi</option>
+<option>Srini</option>
+<option>Selvam</option>
+<option>Kannan</option>
+<option>Vidhya</option>
+<option>Varutharaj</option>
+<option>Karthi</option>
+<option>Bhuvanesh</option>
+<option>Kathir</option>
+<option>Ranjith</option>
+<option>Murugan</option>
+<option>Songottuvel</option>
+<option>Boopathi</option>
+<option>Murugesan</option>
+<option>JCB Karthi</option>
+<option>Ponraj</option>
+<option>Gandhi</option>
+<option>Satthukodi</option>
+<option>MLA</option>
+</select>
+
+<input id="salAmount" type="number" placeholder="Amount">
+<input id="salReceived" placeholder="Received By">
+<input id="salGiven" placeholder="Given By">
+<input id="salDate" type="date">
+<input id="salTime" type="time">
+
+<br>
+<button onclick="addSalary()">Add Salary</button>
+<button onclick="resetSalary()">Reset</button>
+<button onclick="printSalary()">Print Selected</button>
+
+<table>
+<thead>
+<tr>
+<th><input type="checkbox" onclick="selectAllSalary(this)"></th>
+<th>Bill ID</th><th>Date</th><th>Time</th>
+<th>Name</th><th>Amount</th>
+<th>Received By</th><th>Given By</th>
+</tr>
+</thead>
+<tbody id="salaryTable">
+<tr><td colspan="8" class="empty">Select person</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+const EGG_APP_URL = "https://script.google.com/macros/s/AKfycbw9RNddKe4O7RWcHoHd2f2_zwUdg_aT_cAEmdHLus_Y6gREi2kq3GZSzPXUPfwWxVvA/exec";
+const SALARY_APP_URL = "https://script.google.com/macros/s/AKfycbyhsIqHsQnyhPg3NvIq1kQ7-MDYwey0VU-BxIQGkcGuKH9AWrDWGFunQUBNKTlNmhxJ/exec";
+
+/* ---------- COMMON ---------- */
+function openTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function autoDateTime(d,t){
+  const now=new Date();
+  d.valueAsDate = now;
+  // convert to 12-hr format HH:MM AM/PM for input[type=time]
+  let hours = now.getHours();
+  let minutes = now.getMinutes();
+  let ampm = hours>=12 ? 'PM':'AM';
+  hours = hours%12;
+  hours = hours?hours:12;
+  t.value = (hours<10?'0':'')+hours+':' + (minutes<10?'0':'')+minutes;
+}
+
+/* ---------- EGG ---------- */
+let eggData=[];
+autoDateTime(eggDate,eggTime);
+eggTrays.oninput = ()=> totalEggs.value = eggTrays.value*30;
+
+function addEgg(){
+  if(!eggPerson.value || !vehicleNo.value || !eggTrays.value || !eggSize.value){alert("Fill all"); return;}
+  fetch(EGG_APP_URL,{method:"POST",body:JSON.stringify({
+    action:"addEggBill",
+    personName:eggPerson.value,
+    vehicleNumber:vehicleNo.value,
+    eggTrays:eggTrays.value,
+    eggSize:eggSize.value,
+    totalEggs:totalEggs.value,
+    billDate:eggDate.value,
+    billTime:eggTime.value
+  })}).then(()=>{fetchEgg(); resetEgg();});
+}
+
+function fetchEgg(){
+  if(!eggPerson.value) return;
+  fetch(EGG_APP_URL,{method:"POST",body:JSON.stringify({action:"getEggBills",personName:eggPerson.value})})
+    .then(r=>r.json()).then(d=>{
+      eggData=d;
+      eggTable.innerHTML=d.length?d.map((b,i)=>{
+        let date = new Date(b[1]);
+        let time = new Date(b[2]);
+        let dateStr = date.toISOString().split('T')[0];
+        let hours = time.getHours()%12||12;
+        let minutes = time.getMinutes();
+        let ampm = time.getHours()>=12?'PM':'AM';
+        let timeStr = hours + ':' + (minutes<10?'0':'')+minutes + ' ' + ampm;
+        return `<tr>
+<td><input type="checkbox" class="eggChk" data-i="${i}"></td>
+<td>${b[0]}</td><td>${dateStr}</td><td>${timeStr}</td>
+<td>${b[3]}</td><td>${b[4]}</td><td>${b[5]}</td><td>${b[6]}</td><td>${b[7]}</td></tr>`;
+      }).join(''):`<tr><td colspan="9" class="empty">No data</td></tr>`;
+    });
+}
+function resetEgg(){vehicleNo.value=eggTrays.value=eggSize.value=totalEggs.value=""; autoDateTime(eggDate,eggTime);}
+function selectAllEgg(e){document.querySelectorAll('.eggChk').forEach(c=>c.checked=e.checked);}
+eggPerson.onchange=fetchEgg;
+
+/* ---------- SALARY ---------- */
+let salData=[];
+autoDateTime(salDate,salTime);
+function addSalary(){
+  if(!salPerson.value||!salAmount.value||!salReceived.value||!salGiven.value){alert("Fill all");return;}
+  fetch(SALARY_APP_URL,{method:"POST",body:JSON.stringify({
+    action:"addSalary",
+    personName:salPerson.value,
+    amount:salAmount.value,
+    receivedBy:salReceived.value,
+    givenBy:salGiven.value,
+    billDate:salDate.value,
+    billTime:salTime.value
+  })}).then(()=>{fetchSalary(); resetSalary();});
+}
+function fetchSalary(){
+  if(!salPerson.value) return;
+  fetch(SALARY_APP_URL,{method:"POST",body:JSON.stringify({action:"getSalary",personName:salPerson.value})})
+  .then(r=>r.json()).then(d=>{
+    salData=d;
+    salaryTable.innerHTML=d.length?d.map((b,i)=>{
+      let date = new Date(b[1]);
+      let time = new Date(b[2]);
+      let dateStr = date.toISOString().split('T')[0];
+      let hours = time.getHours()%12||12;
+      let minutes = time.getMinutes();
+      let ampm = time.getHours()>=12?'PM':'AM';
+      let timeStr = hours + ':' + (minutes<10?'0':'')+minutes + ' ' + ampm;
+      return `<tr>
+<td><input type="checkbox" class="salChk" data-i="${i}"></td>
+<td>${b[0]}</td><td>${dateStr}</td><td>${timeStr}</td>
+<td>${b[3]}</td><td>${b[4]}</td><td>${b[5]}</td><td>${b[6]}</td>
+</tr>`;
+    }).join(''):`<tr><td colspan="8" class="empty">No data</td></tr>`;
+  });
+}
+function resetSalary(){salAmount.value=salReceived.value=salGiven.value=""; autoDateTime(salDate,salTime);}
+function selectAllSalary(e){document.querySelectorAll('.salChk').forEach(c=>c.checked=e.checked);}
+salPerson.onchange=fetchSalary;
+
+/* ---------- PRINT FUNCTIONS ---------- */
+function printEgg(){
+  const sel = Array.from(document.querySelectorAll('.eggChk')).filter(c=>c.checked).map(c=>eggData[c.dataset.i]);
+  if(!sel.length){alert("Select bill");return;}
+  let rows = '';
+  sel.forEach(b=>rows += `<tr><td>${b[0]}</td><td>${b[4]}</td><td>${b[5]}</td><td>${b[7]}</td></tr>`);
+  const w = window.open("","_blank","width=800,height=600");
+  w.document.write(`<div style="text-align:center;font-weight:bold">
+KASTHURI POULTRY FARM<br>Koppampatty, Gurusamipalayam (Via)<br>Melkalpalayam (Po) Rasipuram Tk., Namakkal Dt.<br>Cell: 96009 61679, 94433 61679</div>
+<hr><h3>🐔 Egg Sales Bill</h3><table border="1" width="100%"><tr><th>Bill ID</th><th>Vehicle No</th><th>Trays</th><th>Total Eggs</th></tr>${rows}</table>`);
+  w.document.close(); w.print(); w.close();
+}
+function printSalary(){
+  const sel = Array.from(document.querySelectorAll('.salChk')).filter(c=>c.checked).map(c=>salData[c.dataset.i]);
+  if(!sel.length){alert("Select bill");return;}
+  let rows='';
+  sel.forEach(b=>rows+=`<tr><td>${b[0]}</td><td>${b[3]}</td><td>${b[4]}</td><td>${b[5]}</td><td>${b[6]}</td></tr>`);
+  const w = window.open("","_blank","width=800,height=600");
+  w.document.write(`<div style="text-align:center;font-weight:bold">
+KASTHURI POULTRY FARM<br>Koppampatty, Gurusamipalayam (Via)<br>Melkalpalayam (Po) Rasipuram Tk., Namakkal Dt.<br>Cell: 96009 61679, 94433 61679</div>
+<hr><h3>💰 Salary Payment Bill</h3><table border="1" width="100%"><tr><th>Bill ID</th><th>Name</th><th>Amount</th><th>Received By</th><th>Given By</th></tr>${rows}</table>`);
+  w.document.close(); w.print(); w.close();
+}
+</script>
+</body>
+</html>
